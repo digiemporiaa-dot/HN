@@ -145,9 +145,12 @@
   --color-line: var(--color-steel-200);
   --color-line-strong: var(--color-steel-300);
 
-  --color-primary: var(--color-medical-600);
-  --color-primary-hover: var(--color-medical-700);
-  --color-primary-active: var(--color-medical-800);
+  /* medical-700, not 600: white on medical-600 is 4.54:1, a hair over AA, and
+     dips below it mid-transition and as link text on tinted panels (4.1:1).
+     medical-700 is 5.79:1 on white and 5.23:1 on the grey panels. */
+  --color-primary: var(--color-medical-700);
+  --color-primary-hover: var(--color-medical-800);
+  --color-primary-active: var(--color-medical-900);
   --color-primary-ink: #ffffff;
   --color-primary-subtle: var(--color-medical-50);
 

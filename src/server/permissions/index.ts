@@ -11,7 +11,10 @@ import {
   requireStaff,
   type CurrentStaff,
 } from "@/server/auth/guards";
-import { isTwoFactorEnabled } from "@/server/auth/two-factor";
+import {
+  isTwoFactorEnabled,
+  TWO_FACTOR_AVAILABLE,
+} from "@/server/auth/two-factor";
 import { getSetting } from "@/server/settings/service";
 import { MODULE_ACTIONS, permissionKey, SUPER_ADMIN_ROLE_KEY } from "./catalogue";
 
@@ -117,6 +120,7 @@ async function twoFactorRequiredBy(
   staffId: string,
   permissions: ReadonlySet<string>,
 ): Promise<boolean> {
+  if (!TWO_FACTOR_AVAILABLE) return false;
   const policy = (
     (await getSetting("security.twoFactor")) ?? "privileged"
   ).toLowerCase();

@@ -16,7 +16,10 @@ import { prisma } from "@/server/db";
 import { publicUrlForKey } from "@/server/storage/paths";
 import { requireStaff } from "@/server/auth/guards";
 import { describeUserAgent, listSessions } from "@/server/auth/sessions";
-import { getTwoFactorStatus } from "@/server/auth/two-factor";
+import {
+  getTwoFactorStatus,
+  TWO_FACTOR_AVAILABLE,
+} from "@/server/auth/two-factor";
 import {
   ProfileDetailsForm,
   ProfilePhotoForm,
@@ -73,7 +76,9 @@ export default async function ProfilePage({
         actions={<Badge tone="brand">{staff.roleName}</Badge>}
       />
 
-      {twoFactorNotice === "required" && !twoFactor.enabled ? (
+      {TWO_FACTOR_AVAILABLE &&
+      twoFactorNotice === "required" &&
+      !twoFactor.enabled ? (
         <div
           role="alert"
           className="border-warning-100 bg-warning-50 text-warning-700 text-body-sm flex items-start gap-2.5 rounded-md border p-3.5"
@@ -112,7 +117,11 @@ export default async function ProfilePage({
         </CardContent>
       </Card>
 
-      <span id="security" aria-hidden="true" className="-mb-8 block scroll-mt-28" />
+      <span
+        id="security"
+        aria-hidden="true"
+        className="-mb-8 block scroll-mt-28"
+      />
       <Card>
         <CardHeader>
           <CardTitle>Password</CardTitle>
@@ -131,21 +140,25 @@ export default async function ProfilePage({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Two-factor authentication</CardTitle>
-          {twoFactor.enabled ? (
-            <p className="text-body-sm text-ink-muted">
-              {twoFactor.unusedRecoveryCodes} unused recovery{" "}
-              {twoFactor.unusedRecoveryCodes === 1 ? "code" : "codes"}{" "}
-              remaining.
-            </p>
-          ) : null}
-        </CardHeader>
-        <CardContent>
-          <TwoFactorSetup enabled={twoFactor.enabled} />
-        </CardContent>
-      </Card>
+      {TWO_FACTOR_AVAILABLE ? (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>Two-factor authentication</CardTitle>
+              {twoFactor.enabled ? (
+                <p className="text-body-sm text-ink-muted">
+                  {twoFactor.unusedRecoveryCodes} unused recovery{" "}
+                  {twoFactor.unusedRecoveryCodes === 1 ? "code" : "codes"}{" "}
+                  remaining.
+                </p>
+              ) : null}
+            </CardHeader>
+            <CardContent>
+              <TwoFactorSetup enabled={twoFactor.enabled} />
+            </CardContent>
+          </Card>
+        </>
+      ) : null}
 
       <Card>
         <CardHeader>

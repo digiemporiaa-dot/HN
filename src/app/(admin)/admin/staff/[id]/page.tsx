@@ -27,7 +27,10 @@ import {
   permissionId,
 } from "@/lib/permissions/registry";
 import { deleteStaffAction } from "@/server/staff/actions";
-import { getTwoFactorStatus } from "@/server/auth/two-factor";
+import {
+  getTwoFactorStatus,
+  TWO_FACTOR_AVAILABLE,
+} from "@/server/auth/two-factor";
 import {
   StaffDetailsForm,
   StaffOverridesForm,
@@ -113,7 +116,10 @@ export default async function StaffDetailPage({
 
   const overrides: Record<string, "GRANT" | "REVOKE"> = {};
   for (const override of staff.permissionOverrides) {
-    const id = idForStorage(override.permission.module, override.permission.action);
+    const id = idForStorage(
+      override.permission.module,
+      override.permission.action,
+    );
     if (id) overrides[id] = override.effect;
   }
 
@@ -121,13 +127,13 @@ export default async function StaffDetailPage({
     group.resources.map((resource) => ({
       module: resource.key,
       label: `${group.label} › ${resource.label}`,
-      actions: ACTION_ORDER.filter((action) => (resource.actions as readonly string[]).includes(action)).map(
-        (action) => ({
-          action,
-          label: ACTION_LABELS[action],
-          key: permissionId(resource.key, action),
-        }),
-      ),
+      actions: ACTION_ORDER.filter((action) =>
+        (resource.actions as readonly string[]).includes(action),
+      ).map((action) => ({
+        action,
+        label: ACTION_LABELS[action],
+        key: permissionId(resource.key, action),
+      })),
     })),
   );
 
@@ -198,32 +204,33 @@ export default async function StaffDetailPage({
             {staff.mustChangePassword ? (
               <Badge tone="warning">Change required at next sign-in</Badge>
             ) : null}
-            <StaffPasswordResetForm
-              staffId={staff.id}
-              disabled={!mayEdit}
-            />
+            <StaffPasswordResetForm staffId={staff.id} disabled={!mayEdit} />
           </CardContent>
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Two-factor authentication</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-5">
-          <StaffTwoFactorToggleForm
-            staffId={staff.id}
-            exempt={staff.twoFactorExempt}
-            required={twoFactorRequired}
-            disabled={!mayEdit}
-          />
-          <StaffTwoFactorResetForm
-            staffId={staff.id}
-            enabled={twoFactor.enabled}
-            disabled={!mayEdit}
-          />
-        </CardContent>
-      </Card>
+      {TWO_FACTOR_AVAILABLE ? (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>Two-factor authentication</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5">
+              <StaffTwoFactorToggleForm
+                staffId={staff.id}
+                exempt={staff.twoFactorExempt}
+                required={twoFactorRequired}
+                disabled={!mayEdit}
+              />
+              <StaffTwoFactorResetForm
+                staffId={staff.id}
+                enabled={twoFactor.enabled}
+                disabled={!mayEdit}
+              />
+            </CardContent>
+          </Card>
+        </>
+      ) : null}
 
       <Card>
         <CardHeader>

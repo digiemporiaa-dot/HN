@@ -15,7 +15,6 @@ import {
 
 import { Section } from "@/components/ui";
 import { PageHero } from "@/components/site/page-hero";
-import { SCENES } from "@/lib/visuals";
 import { EnquiryForm } from "@/components/site/enquiry-form";
 import { getSiteSettings } from "@/server/settings/service";
 import { submitEnquiryAction } from "@/server/leads/actions";
@@ -34,6 +33,12 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: "/contact" },
   });
 }
+
+/** A studio picture from the HN catalogue, in place of a generic hospital scene. */
+const CONTACT_IMAGE = {
+  url: "/images/hn/catalogue/polymer-clip-applicator.webp",
+  alt: "Polymer clip applicators from the HN Medical System catalogue",
+};
 
 const NEXT_STEPS = [
   "A specialist for the equipment you asked about reviews your enquiry.",
@@ -157,10 +162,9 @@ export default async function ContactPage() {
       <PageHero
         trail={[{ label: "Home", href: "/" }, { label: "Contact" }]}
         eyebrow={`Contact ${settings.companyName}`}
-        title="Talk to our healthcare equipment team."
+        title="Talk to our surgical instruments team."
         description={DESCRIPTION}
-        image={SCENES.station}
-        imageFit="cover"
+        image={CONTACT_IMAGE}
       />
 
       <Section spacing="large" container="wide">
@@ -180,11 +184,17 @@ export default async function ContactPage() {
                 enough for the right specialist to reply.
               </p>
             </div>
-            <EnquiryForm action={submitEnquiryAction} submitLabel="Send enquiry" />
+            <EnquiryForm
+              action={submitEnquiryAction}
+              submitLabel="Send enquiry"
+            />
           </div>
 
           {channels.length > 0 ? (
-            <aside aria-labelledby="contact-details" className="flex min-w-0 flex-col gap-8 lg:col-span-5">
+            <aside
+              aria-labelledby="contact-details"
+              className="flex min-w-0 flex-col gap-8 lg:col-span-5"
+            >
               <div className="flex flex-col gap-2">
                 <span className="eyebrow">Direct</span>
                 <h2 id="contact-details" className="text-h3 text-ink">
@@ -195,46 +205,49 @@ export default async function ContactPage() {
                 {channels.map((channel) => {
                   const Icon = channel.icon;
                   return (
+                    // A <dl> may hold only <div> groups of <dt>/<dd>, so the
+                    // icon sits inside the <dt>, positioned into the gutter.
                     <div
                       key={channel.key}
-                      className="border-line relative flex gap-4 border-b py-5"
+                      className="border-line relative flex min-w-0 flex-col gap-1 border-b py-5 pl-15"
                     >
-                      <span className="bg-medical-50 text-primary flex size-11 shrink-0 items-center justify-center rounded-lg">
-                        <Icon aria-hidden="true" className="size-5" />
-                      </span>
-                      <div className="flex min-w-0 flex-col gap-1">
-                        <dt className="text-caption text-ink-subtle font-semibold tracking-[0.12em] uppercase">
-                          {channel.label}
-                        </dt>
-                        <dd className="text-body text-ink font-medium whitespace-pre-line [overflow-wrap:anywhere]">
-                          {channel.href ? (
-                            <a
-                              href={channel.href}
-                              className="hover:text-primary underline-offset-4 transition-colors hover:underline"
-                              {...(channel.external
-                                ? { target: "_blank", rel: "noopener noreferrer" }
-                                : {})}
-                            >
-                              {channel.value}
-                            </a>
-                          ) : (
-                            channel.value
-                          )}
+                      <dt className="text-caption text-ink-subtle font-semibold tracking-[0.12em] uppercase">
+                        <span className="bg-medical-50 text-primary absolute top-5 left-0 flex size-11 items-center justify-center rounded-lg">
+                          <Icon aria-hidden="true" className="size-5" />
+                        </span>
+                        {channel.label}
+                      </dt>
+                      <dd className="text-body text-ink font-medium whitespace-pre-line [overflow-wrap:anywhere]">
+                        {channel.href ? (
+                          <a
+                            href={channel.href}
+                            className="hover:text-primary underline-offset-4 transition-colors hover:underline"
+                            {...(channel.external
+                              ? { target: "_blank", rel: "noopener noreferrer" }
+                              : {})}
+                          >
+                            {channel.value}
+                          </a>
+                        ) : (
+                          channel.value
+                        )}
+                      </dd>
+                      {channel.extra ? (
+                        <dd>
+                          <a
+                            href={channel.extra.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-body-sm text-primary inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline"
+                          >
+                            {channel.extra.label}
+                            <ArrowUpRight
+                              aria-hidden="true"
+                              className="size-3.5"
+                            />
+                          </a>
                         </dd>
-                        {channel.extra ? (
-                          <dd>
-                            <a
-                              href={channel.extra.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-body-sm text-primary inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline"
-                            >
-                              {channel.extra.label}
-                              <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                            </a>
-                          </dd>
-                        ) : null}
-                      </div>
+                      ) : null}
                     </div>
                   );
                 })}
@@ -248,7 +261,9 @@ export default async function ContactPage() {
                       <span className="border-line bg-surface text-caption text-primary flex size-7 shrink-0 items-center justify-center rounded-full border font-semibold">
                         {index + 1}
                       </span>
-                      <span className="text-body-sm text-ink-muted pt-0.5">{step}</span>
+                      <span className="text-body-sm text-ink-muted pt-0.5">
+                        {step}
+                      </span>
                     </li>
                   ))}
                 </ol>
@@ -272,7 +287,10 @@ export default async function ContactPage() {
                 </span>
                 <div className="flex flex-col gap-1.5">
                   <h2 className="text-h4 text-ink">
-                    <Link href={route.href} className="after:absolute after:inset-0 after:rounded-2xl">
+                    <Link
+                      href={route.href}
+                      className="after:absolute after:inset-0 after:rounded-2xl"
+                    >
                       {route.title}
                     </Link>
                   </h2>
@@ -280,7 +298,10 @@ export default async function ContactPage() {
                 </div>
                 <span className="text-body-sm text-primary mt-auto inline-flex items-center gap-1.5 font-semibold">
                   {route.cta}
-                  <ArrowRight aria-hidden="true" className="arrow-nudge size-4" />
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="arrow-nudge size-4"
+                  />
                 </span>
               </li>
             );

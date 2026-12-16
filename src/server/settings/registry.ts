@@ -86,11 +86,6 @@ export const SETTING_GROUPS: Array<{
     description:
       "Automatic backups of the database and every uploaded file. Archives are listed, downloaded and restored under Backups.",
   },
-  {
-    key: "security",
-    label: "Security",
-    description: "Sign-in requirements for staff.",
-  },
 ];
 
 export const SETTINGS: SettingDefinition[] = [
@@ -441,18 +436,6 @@ export const SETTINGS: SettingDefinition[] = [
     maxLength: 3,
   },
 
-  // --- security ------------------------------------------------------------
-  {
-    key: "security.twoFactor",
-    group: "security",
-    type: "STRING",
-    label: "Require two-factor authentication",
-    description:
-      "privileged (recommended): anyone who can manage staff, roles or settings, or download or restore backups, must set up an authenticator app before using the admin. everyone: all staff. off: optional for all.",
-    placeholder: "privileged",
-    defaultValue: "privileged",
-    maxLength: 12,
-  },
 ];
 
 export const SETTINGS_BY_KEY = new Map(

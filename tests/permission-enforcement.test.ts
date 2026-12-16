@@ -27,7 +27,10 @@ const actor = { id: "a1", email: "a@hn.test", name: "A", roleKey: "ADMIN" };
 
 vi.mock("@/server/db", () => ({ prisma: db }));
 vi.mock("@/server/auth/guards", () => ({ requireStaff: vi.fn(async () => actor), getCurrentStaff: vi.fn(async () => actor) }));
-vi.mock("@/server/auth/two-factor", () => ({ isTwoFactorEnabled: vi.fn(async () => true) }));
+vi.mock("@/server/auth/two-factor", () => ({
+  isTwoFactorEnabled: vi.fn(async () => true),
+  TWO_FACTOR_AVAILABLE: false,
+}));
 vi.mock("@/server/settings/service", () => ({ getSetting: vi.fn(async () => "off") }));
 vi.mock("@/server/audit/log", () => ({ recordAuditEvent: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));

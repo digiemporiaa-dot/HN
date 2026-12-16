@@ -14,6 +14,7 @@ import {
   beginEnrolment,
   confirmEnrolment,
   disableTwoFactor,
+  TWO_FACTOR_AVAILABLE,
   regenerateRecoveryCodes,
 } from "@/server/auth/two-factor";
 import { clearUsage, recordUsage } from "@/server/media/service";
@@ -156,6 +157,9 @@ export async function startTwoFactorEnrolmentAction(
   _previous: TwoFactorState,
 ): Promise<TwoFactorState> {
   const staff = await requireStaff();
+  if (!TWO_FACTOR_AVAILABLE) {
+    return { error: "Two-factor authentication is turned off for this site." };
+  }
 
   const { qrCodeDataUrl, secret } = await beginEnrolment({
     staffId: staff.id,
@@ -178,6 +182,9 @@ export async function confirmTwoFactorAction(
   formData: FormData,
 ): Promise<TwoFactorState> {
   const staff = await requireStaff();
+  if (!TWO_FACTOR_AVAILABLE) {
+    return { error: "Two-factor authentication is turned off for this site." };
+  }
 
   const parsed = codeSchema.safeParse(formData.get("code"));
   if (!parsed.success) {

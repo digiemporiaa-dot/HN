@@ -19,6 +19,14 @@ const EPOCH_TOLERANCE_SECONDS = 30;
 
 const RECOVERY_CODE_COUNT = 10;
 
+/**
+ * Two-factor authentication is switched off for this site: sign-in asks for a
+ * password only, nothing requires it, and its screens are hidden. Enrolments
+ * and recovery codes already stored are kept but ignored, so setting this back
+ * to true restores the feature as it was.
+ */
+export const TWO_FACTOR_AVAILABLE = false;
+
 export type TwoFactorStatus = {
   enabled: boolean;
   pendingEnrolment: boolean;

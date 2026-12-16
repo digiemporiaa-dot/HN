@@ -11,6 +11,7 @@ import { checkLoginThrottle, recordLoginAttempt } from "./throttle";
 import {
   consumeRecoveryCode,
   isTwoFactorEnabled,
+  TWO_FACTOR_AVAILABLE,
   verifyTotpCode,
 } from "./two-factor";
 import { recordAuditEvent } from "@/server/audit/log";
@@ -103,7 +104,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (staff.status !== "ACTIVE") return fail();
 
-        if (await isTwoFactorEnabled(staff.id)) {
+        if (TWO_FACTOR_AVAILABLE && (await isTwoFactorEnabled(staff.id))) {
           if (!submittedCode) {
             throw new TwoFactorRequiredError();
           }
