@@ -411,6 +411,65 @@ export async function resetStaffTwoFactorAction(
   };
 }
 
+/**
+ * The per-account two-factor switch. Off: the account is exempt from
+ * Settings → Security and any enrolment is cleared, so it signs in with a
+ * password only. On: the exemption is lifted and the security policy applies
+ * again — if it requires two-factor, they are asked to set it up at their
+ * next visit to the admin. Always audited.
+ */
+export async function setStaffTwoFactorAction(
+  _previous: StaffActionState,
+  formData: FormData,
+): Promise<StaffActionState> {
+  const actor = await requirePermission("STAFF", "EDIT");
+
+  const parsed = staffIdSchema.safeParse({ staffId: formData.get("staffId") });
+  const mode = formData.get("twoFactor");
+  if (!parsed.success || (mode !== "on" && mode !== "off")) {
+    return { error: "Invalid request." };
+  }
+  const turnOff = mode === "off";
+
+  const target = await prisma.staff.findUnique({
+    where: { id: parsed.data.staffId },
+    select: { id: true, email: true, role: { select: { key: true } } },
+  });
+  if (!target) return { error: "That account no longer exists." };
+
+  const blocked = await assertCanManageTarget({
+    actorId: actor.id,
+    actorRoleKey: actor.roleKey,
+    targetRoleKey: target.role.key,
+  });
+  if (blocked) return { error: blocked };
+
+  await prisma.staff.update({
+    where: { id: target.id },
+    data: { twoFactorExempt: turnOff },
+  });
+  if (turnOff) await disableTwoFactor(target.id);
+
+  await recordAuditEvent({
+    actorId: actor.id,
+    actorEmail: actor.email,
+    action: turnOff ? "STAFF_TWO_FACTOR_TURNED_OFF" : "STAFF_TWO_FACTOR_TURNED_ON",
+    module: "STAFF",
+    entityType: "Staff",
+    entityId: target.id,
+    summary: `Two-factor authentication turned ${turnOff ? "off" : "on"} for ${target.email}`,
+  });
+
+  revalidatePath(`/admin/staff/${target.id}`);
+  revalidatePath("/admin/staff");
+
+  return {
+    success: turnOff
+      ? `Two-factor authentication is off for ${target.email}. They sign in with a password only.`
+      : `Two-factor authentication is on for ${target.email}. The security policy applies to them again.`,
+  };
+}
+
 export async function updateStaffOverridesAction(
   _previous: StaffActionState,
   formData: FormData,

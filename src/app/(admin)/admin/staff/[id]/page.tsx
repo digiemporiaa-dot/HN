@@ -13,7 +13,11 @@ import {
 import { AdminPage } from "@/components/admin/admin-page";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { prisma } from "@/server/db";
-import { currentPermissions, requirePermission } from "@/server/permissions";
+import {
+  currentPermissions,
+  isTwoFactorRequired,
+  requirePermission,
+} from "@/server/permissions";
 import { SUPER_ADMIN_ROLE_KEY } from "@/server/permissions/catalogue";
 import {
   ACTION_LABELS,
@@ -30,6 +34,7 @@ import {
   StaffPasswordResetForm,
   StaffStatusForm,
   StaffTwoFactorResetForm,
+  StaffTwoFactorToggleForm,
 } from "./staff-manage-forms";
 
 export const metadata: Metadata = {
@@ -57,6 +62,7 @@ export default async function StaffDetailPage({
       roleId: true,
       lastLoginAt: true,
       mustChangePassword: true,
+      twoFactorExempt: true,
       createdAt: true,
       role: {
         select: {
@@ -93,7 +99,10 @@ export default async function StaffDetailPage({
     select: { id: true, name: true },
   });
 
-  const twoFactor = await getTwoFactorStatus(staff.id);
+  const [twoFactor, twoFactorRequired] = await Promise.all([
+    getTwoFactorStatus(staff.id),
+    isTwoFactorRequired(staff.id),
+  ]);
 
   // Hierarchical ids from the registry; retired pairs still in the database
   // are left out, because they grant nothing.
@@ -201,7 +210,13 @@ export default async function StaffDetailPage({
         <CardHeader>
           <CardTitle>Two-factor authentication</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-5">
+          <StaffTwoFactorToggleForm
+            staffId={staff.id}
+            exempt={staff.twoFactorExempt}
+            required={twoFactorRequired}
+            disabled={!mayEdit}
+          />
           <StaffTwoFactorResetForm
             staffId={staff.id}
             enabled={twoFactor.enabled}

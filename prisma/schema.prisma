@@ -161,6 +161,11 @@ model Staff {
   status             StaffStatus @default(ACTIVE)
   mustChangePassword Boolean     @default(false)
 
+  /// Set by an administrator to turn two-factor authentication off for this
+  /// account: Settings → Security never requires it of them. Turning it off
+  /// also clears any enrolment, so they sign in with a password only.
+  twoFactorExempt Boolean @default(false)
+
   /// Incremented to invalidate every issued JWT at once — on password change,
   /// deactivation or role change. Compared in the session callback.
   tokenVersion Int       @default(0)

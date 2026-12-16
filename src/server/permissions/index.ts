@@ -114,18 +114,29 @@ const PRIVILEGED = [
  * authentication.
  */
 async function twoFactorRequiredBy(
+  staffId: string,
   permissions: ReadonlySet<string>,
 ): Promise<boolean> {
   const policy = (
     (await getSetting("security.twoFactor")) ?? "privileged"
   ).toLowerCase();
   if (policy === "off") return false;
+  // An administrator turned two-factor off for this account (Staff → manage).
+  if (await isTwoFactorExempt(staffId)) return false;
   if (policy === "everyone") return true;
   return permissions.has("*") || PRIVILEGED.some((key) => permissions.has(key));
 }
 
+const isTwoFactorExempt = cache(async (staffId: string): Promise<boolean> => {
+  const staff = await prisma.staff.findUnique({
+    where: { id: staffId },
+    select: { twoFactorExempt: true },
+  });
+  return staff?.twoFactorExempt ?? false;
+});
+
 export async function isTwoFactorRequired(staffId: string): Promise<boolean> {
-  return twoFactorRequiredBy(await getEffectivePermissions(staffId));
+  return twoFactorRequiredBy(staffId, await getEffectivePermissions(staffId));
 }
 
 /**
@@ -135,7 +146,7 @@ export async function isTwoFactorRequired(staffId: string): Promise<boolean> {
  */
 const mustEnrolTwoFactor = cache(
   async (staffId: string, permissions: ReadonlySet<string>) =>
-    (await twoFactorRequiredBy(permissions)) &&
+    (await twoFactorRequiredBy(staffId, permissions)) &&
     !(await isTwoFactorEnabled(staffId)),
 );
 

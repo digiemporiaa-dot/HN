@@ -9,6 +9,7 @@ import {
   resetStaffPasswordAction,
   resetStaffTwoFactorAction,
   setStaffStatusAction,
+  setStaffTwoFactorAction,
   updateStaffAction,
   updateStaffOverridesAction,
   type StaffActionState,
@@ -257,6 +258,68 @@ export function StaffTwoFactorResetForm({
           </Button>
         </div>
       ) : null}
+    </form>
+  );
+}
+
+/**
+ * The per-account on/off switch for two-factor authentication. Off exempts the
+ * account from Settings → Security and clears any enrolment; on hands it back
+ * to the policy.
+ */
+export function StaffTwoFactorToggleForm({
+  staffId,
+  exempt,
+  required,
+  disabled,
+}: {
+  staffId: string;
+  exempt: boolean;
+  /** Whether Settings → Security currently requires it of this account. */
+  required: boolean;
+  disabled: boolean;
+}) {
+  const [state, formAction, pending] = useActionState(
+    setStaffTwoFactorAction,
+    INITIAL,
+  );
+  const on = !exempt;
+
+  return (
+    <form action={formAction} className="flex flex-col gap-4">
+      <input type="hidden" name="staffId" value={staffId} />
+      <input type="hidden" name="twoFactor" value={on ? "off" : "on"} />
+      <Feedback state={state} />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          role="switch"
+          aria-checked={on}
+          aria-label="Two-factor authentication for this account"
+          disabled={disabled || pending}
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+            on ? "bg-primary" : "bg-line-strong"
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`inline-block size-5 bg-white rounded-full shadow transition-transform ${
+              on ? "translate-x-5" : "translate-x-0.5"
+            }`}
+          />
+        </button>
+        <span className="text-body-sm text-ink font-medium">
+          {pending ? "Saving…" : on ? "On" : "Off"}
+        </span>
+        <span className="text-body-sm text-ink-muted">
+          {on
+            ? required
+              ? "Required for this account by Settings → Security."
+              : "Optional: Settings → Security does not require it of this account."
+            : "Turned off by an administrator: this account signs in with a password only."}
+        </span>
+      </div>
     </form>
   );
 }
