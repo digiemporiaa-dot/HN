@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils/cn";
@@ -34,15 +35,19 @@ export function MetricCard({
     </>
   );
 
-  return (
-    <div
-      className={cn(
-        "border-line bg-surface flex flex-col gap-2 rounded-lg border p-5",
-        href && "transition-colors hover:border-line-strong",
-        className,
-      )}
-    >
+  const classes = cn(
+    "border-line bg-surface flex flex-col gap-2 rounded-lg border p-5",
+    href &&
+      "hover:border-line-strong focus-visible:outline-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+    className,
+  );
+
+  // With an href the whole card is the link to the list behind the number.
+  return href ? (
+    <Link href={href} className={classes}>
       {content}
-    </div>
+    </Link>
+  ) : (
+    <div className={classes}>{content}</div>
   );
 }

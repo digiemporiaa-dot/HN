@@ -64,8 +64,12 @@ export function CardHeader({
   );
 }
 
+/**
+ * h2 by default: cards mostly sit straight under a page's h1. Pass as="h3"
+ * when the card is inside a section that has its own h2.
+ */
 export function CardTitle({
-  as: Heading = "h3",
+  as: Heading = "h2",
   className,
   children,
 }: {

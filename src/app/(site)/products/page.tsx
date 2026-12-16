@@ -259,11 +259,15 @@ export default async function ProductsIndex({ searchParams }: RouteParams) {
                 }
               />
             ) : (
+              <>
+              {/* Product titles are h3s; this keeps the outline h1 → h2 → h3. */}
+              <h2 className="sr-only">Products</h2>
               <ul className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:gap-x-6 xl:grid-cols-3">
                 {products.map((product, index) => (
                   <ProductCard key={product.id} product={product} priority={index < 2} sizes="(min-width: 1280px) 22rem, (min-width: 640px) 45vw, 92vw" />
                 ))}
               </ul>
+              </>
             )}
 
             {totalPages > 1 ? (

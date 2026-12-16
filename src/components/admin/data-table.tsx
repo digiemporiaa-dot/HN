@@ -230,18 +230,36 @@ export function DataTable<T>({
               const primary = visibleColumns.find(
                 (column) => column.priority === "primary",
               );
-              const rest = visibleColumns.filter(
-                (column) => column.priority !== "primary",
-              );
+              // Meta columns stay on the desktop table only, and an empty
+              // value ("—") is left out rather than given a row of its own.
+              const rest = visibleColumns
+                .filter(
+                  (column) =>
+                    column.priority !== "primary" && column.priority !== "meta",
+                )
+                .map((column) => ({ column, value: column.cell(row) }))
+                .filter(
+                  ({ value }) =>
+                    value !== null &&
+                    value !== undefined &&
+                    value !== "" &&
+                    value !== "—",
+                );
 
               return (
                 <li
                   key={id}
-                  className="border-line bg-surface flex flex-col gap-3 rounded-lg border p-4"
+                  className={cn(
+                    "border-line bg-surface flex flex-col gap-2 rounded-lg border p-4",
+                    rowHref &&
+                      // Controls inside cells stay clickable above the
+                      // card-wide link.
+                      "hover:border-line-strong relative transition-colors [&_:is(a,button,input,select,summary,label):not([data-row-link])]:relative [&_:is(a,button,input,select,summary,label):not([data-row-link])]:z-10",
+                  )}
                 >
                   <div className="flex items-start gap-3">
                     {selectable ? (
-                      <span className="pt-0.5">
+                      <span className="relative z-10 pt-0.5">
                         <RowCheckbox id={id} label={rowLabel(row)} />
                       </span>
                     ) : null}
@@ -250,26 +268,30 @@ export function DataTable<T>({
                     </div>
                   </div>
 
-                  <dl className="flex flex-col gap-1.5">
-                    {rest.map((column) => (
-                      <div
-                        key={column.key}
-                        className="flex items-start justify-between gap-4"
-                      >
-                        <dt className="text-caption text-ink-subtle shrink-0">
-                          {column.header}
-                        </dt>
-                        <dd className="text-body-sm text-ink-muted min-w-0 text-right">
-                          {column.cell(row)}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
+                  {rest.length > 0 ? (
+                    <dl className="flex flex-col gap-1.5">
+                      {rest.map(({ column, value }) => (
+                        <div
+                          key={column.key}
+                          className="flex items-start justify-between gap-4"
+                        >
+                          <dt className="text-caption text-ink-subtle shrink-0">
+                            {column.header}
+                          </dt>
+                          <dd className="text-body-sm text-ink-muted min-w-0 text-right">
+                            {value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
 
                   {rowHref ? (
+                    // Stretched over the card, so the whole card opens the row.
                     <Link
                       href={rowHref(row)}
-                      className="text-primary hover:text-primary-hover text-body-sm font-medium"
+                      data-row-link
+                      className="text-primary hover:text-primary-hover text-body-sm font-medium after:absolute after:inset-0 after:rounded-lg"
                     >
                       Open
                       <span className="sr-only"> {rowLabel(row)}</span>

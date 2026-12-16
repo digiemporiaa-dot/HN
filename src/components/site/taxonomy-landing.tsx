@@ -343,6 +343,8 @@ export function TaxonomyIndex({
       />
 
       <Section spacing="large" container="wide" background={kind === "category" ? "pearl" : "default"}>
+        {/* The cards' titles are h3s; this keeps the outline h1 → h2 → h3. */}
+        {cards.length > 0 ? <h2 className="sr-only">{`All ${unit}`}</h2> : null}
         {cards.length === 0 ? (
           <EmptyState
             title={`No ${unit} yet`}

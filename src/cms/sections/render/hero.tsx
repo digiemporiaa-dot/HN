@@ -261,9 +261,9 @@ export function ShowcaseHero({ content, media, mediaById }: RendererProps) {
         {figure}
         {unit ? <span className="text-steel-400 font-light">{unit}</span> : null}
       </p>
-      {statLabel ? <p className="text-ink-muted text-[0.75rem] tracking-[0.02em]">{statLabel}</p> : null}
+      {statLabel ? <p className="text-ink-muted text-[0.8125rem] tracking-[0.02em]">{statLabel}</p> : null}
       {statDetail ? (
-        <p className="text-ink-muted mt-3 max-w-[28ch] text-[0.8125rem] leading-relaxed">{statDetail}</p>
+        <p className="text-ink-muted mt-3 max-w-[28ch] text-[0.875rem] leading-relaxed">{statDetail}</p>
       ) : null}
     </div>
   ) : null;

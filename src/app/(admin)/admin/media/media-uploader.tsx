@@ -124,6 +124,10 @@ export function MediaUploader({ folderId }: { folderId: string | null }) {
           ref={inputRef}
           type="file"
           multiple
+          // The "Choose files" button opens this; keeping the hidden input out
+          // of the tab order avoids an invisible, duplicate stop.
+          tabIndex={-1}
+          aria-label="Upload files"
           className="sr-only"
           accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.svg,.pdf"
           onChange={(event) => {

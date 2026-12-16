@@ -214,6 +214,10 @@ export function QuoteRequestFlow({
       ? "bg-surface border-line sticky -bottom-6 -mx-6 -mb-6 mt-2 flex flex-wrap items-center justify-between gap-3 border-t px-6 py-4"
       : "border-line mt-2 flex flex-wrap items-center justify-between gap-3 border-t pt-5";
 
+  // In the dialog the step title sits under the dialog's own h2; on the RFQ
+  // page it follows the page's h1 directly.
+  const StepHeading = layout === "page" ? "h2" : "h3";
+
   return (
     <div className="flex flex-col gap-5">
       <ol aria-label="Steps" className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -238,13 +242,13 @@ export function QuoteRequestFlow({
         ))}
       </ol>
 
-      <h3 ref={headingRef} tabIndex={-1} className="text-body text-ink font-semibold outline-none">
+      <StepHeading ref={headingRef} tabIndex={-1} className="text-body text-ink font-semibold outline-none">
         {step === "items"
           ? `Your list — ${basket.lines.length} ${basket.lines.length === 1 ? "product" : "products"}${units ? `, ${units} ${units === 1 ? "unit" : "units"}` : ""}`
           : step === "details"
             ? "Where should we send the quotation?"
             : "Check your request"}
-      </h3>
+      </StepHeading>
 
       {step === "items" ? (
         <>
